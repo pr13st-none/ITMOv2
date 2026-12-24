@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Список задач</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="task-card" aria-labelledby="page-title">
+        <h1 id="page-title" class="task-card__title">Список задач</h1>
+        <p class="task-card__hint">
+          Отмечайте выполненные задачи — статус сохраняется в браузере.
+        </p>
+        <div class="task-filters" role="group" aria-label="Фильтр задач">
+          <button
+            type="button"
+            class="task-filter"
+            data-filter="all"
+            aria-pressed="true"
+          >
+            Все
+          </button>
+          <button
+            type="button"
+            class="task-filter"
+            data-filter="completed"
+            aria-pressed="false"
+          >
+            Выполненные
+          </button>
+          <button
+            type="button"
+            class="task-filter"
+            data-filter="incomplete"
+            aria-pressed="false"
+          >
+            Невыполненные
+          </button>
+        </div>
+        <ul id="task-list" class="task-list" aria-live="polite"></ul>
+        <p id="task-empty" class="task-empty" role="status" hidden></p>
+        <noscript>
+          <p class="task-card__error">Для работы приложения включите JavaScript.</p>
+        </noscript>
+      </section>
+    </main>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
