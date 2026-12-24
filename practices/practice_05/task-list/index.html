@@ -13,7 +13,34 @@
         <p class="task-card__hint">
           Отмечайте выполненные задачи — статус сохраняется в браузере.
         </p>
+        <div class="task-filters" role="group" aria-label="Фильтр задач">
+          <button
+            type="button"
+            class="task-filter"
+            data-filter="all"
+            aria-pressed="true"
+          >
+            Все
+          </button>
+          <button
+            type="button"
+            class="task-filter"
+            data-filter="completed"
+            aria-pressed="false"
+          >
+            Выполненные
+          </button>
+          <button
+            type="button"
+            class="task-filter"
+            data-filter="incomplete"
+            aria-pressed="false"
+          >
+            Невыполненные
+          </button>
+        </div>
         <ul id="task-list" class="task-list" aria-live="polite"></ul>
+        <p id="task-empty" class="task-empty" role="status" hidden></p>
         <noscript>
           <p class="task-card__error">Для работы приложения включите JavaScript.</p>
         </noscript>

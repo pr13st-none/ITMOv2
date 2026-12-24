@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  TASK_FILTERS,
+  filterTasks,
   loadTasks,
   readStatuses,
   saveTasks,
@@ -138,4 +140,84 @@ test("saveTasks возвращает false при ошибке записи", ()
   };
 
   assert.equal(saveTasks(storage, loadTasks(createStorage())), false);
+});
+
+function createMixedTasks() {
+  return [
+    { id: "task-1", title: "Первая", completed: true },
+    { id: "task-2", title: "Вторая", completed: false },
+    { id: "task-3", title: "Третья", completed: true },
+    { id: "task-4", title: "Четвёртая", completed: false },
+  ];
+}
+
+test("filterTasks возвращает все задачи для фильтра all", () => {
+  const tasks = createMixedTasks();
+
+  const result = filterTasks(tasks, TASK_FILTERS.ALL);
+
+  assert.deepEqual(result, tasks);
+  assert.notEqual(result, tasks);
+});
+
+test("filterTasks возвращает только выполненные задачи", () => {
+  const result = filterTasks(createMixedTasks(), TASK_FILTERS.COMPLETED);
+
+  assert.deepEqual(
+    result.map((task) => task.id),
+    ["task-1", "task-3"],
+  );
+});
+
+test("filterTasks возвращает только невыполненные задачи", () => {
+  const result = filterTasks(createMixedTasks(), TASK_FILTERS.INCOMPLETE);
+
+  assert.deepEqual(
+    result.map((task) => task.id),
+    ["task-2", "task-4"],
+  );
+});
+
+test("filterTasks возвращает пустой массив для пустого списка", () => {
+  assert.deepEqual(filterTasks([], TASK_FILTERS.ALL), []);
+  assert.deepEqual(filterTasks([], TASK_FILTERS.COMPLETED), []);
+  assert.deepEqual(filterTasks([], TASK_FILTERS.INCOMPLETE), []);
+});
+
+test("filterTasks при всех выполненных задачах оставляет список пустым для incomplete", () => {
+  const tasks = createMixedTasks().map((task) => ({ ...task, completed: true }));
+
+  assert.equal(filterTasks(tasks, TASK_FILTERS.COMPLETED).length, tasks.length);
+  assert.deepEqual(filterTasks(tasks, TASK_FILTERS.INCOMPLETE), []);
+});
+
+test("filterTasks при всех невыполненных задачах оставляет список пустым для completed", () => {
+  const tasks = createMixedTasks().map((task) => ({ ...task, completed: false }));
+
+  assert.equal(
+    filterTasks(tasks, TASK_FILTERS.INCOMPLETE).length,
+    tasks.length,
+  );
+  assert.deepEqual(filterTasks(tasks, TASK_FILTERS.COMPLETED), []);
+});
+
+test("filterTasks трактует неизвестный или пустой фильтр как all", () => {
+  const tasks = createMixedTasks();
+
+  for (const filter of [undefined, null, "", "unknown", "done"]) {
+    assert.deepEqual(filterTasks(tasks, filter), tasks);
+  }
+});
+
+test("filterTasks не мутирует исходный массив и сохраняет порядок", () => {
+  const tasks = createMixedTasks();
+  const snapshot = tasks.map((task) => ({ ...task }));
+
+  const result = filterTasks(tasks, TASK_FILTERS.COMPLETED);
+
+  assert.deepEqual(tasks, snapshot);
+  assert.deepEqual(
+    result.map((task) => task.id),
+    ["task-1", "task-3"],
+  );
 });

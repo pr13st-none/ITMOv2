@@ -1,4 +1,16 @@
-import { loadTasks, saveTasks, toggleTaskStatus } from "./logic.js";
+import {
+  TASK_FILTERS,
+  filterTasks,
+  loadTasks,
+  saveTasks,
+  toggleTaskStatus,
+} from "./logic.js";
+
+const EMPTY_STATE_MESSAGES = Object.freeze({
+  [TASK_FILTERS.ALL]: "Задач пока нет",
+  [TASK_FILTERS.COMPLETED]: "Нет выполненных задач",
+  [TASK_FILTERS.INCOMPLETE]: "Нет невыполненных задач",
+});
 
 function createTaskItem(task, onToggle) {
   const item = document.createElement("li");
@@ -37,12 +49,41 @@ export function initApp() {
     return;
   }
 
+  const filterButtons = document.querySelectorAll(".task-filter");
+  const emptyElement = document.querySelector("#task-empty");
   const storage = window.localStorage;
   let tasks = loadTasks(storage);
+  let activeFilter = TASK_FILTERS.ALL;
+
+  function updateFilterButtons() {
+    for (const button of filterButtons) {
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.filter === activeFilter),
+      );
+    }
+  }
+
+  function renderEmptyState(visibleTasks) {
+    if (!emptyElement) {
+      return;
+    }
+
+    const message =
+      visibleTasks.length === 0
+        ? (EMPTY_STATE_MESSAGES[activeFilter] ??
+          EMPTY_STATE_MESSAGES[TASK_FILTERS.ALL])
+        : "";
+
+    emptyElement.textContent = message;
+    emptyElement.hidden = message === "";
+  }
 
   function render() {
+    const visibleTasks = filterTasks(tasks, activeFilter);
+
     listElement.replaceChildren(
-      ...tasks.map((task) =>
+      ...visibleTasks.map((task) =>
         createTaskItem(task, (taskId) => {
           tasks = toggleTaskStatus(tasks, taskId);
           saveTasks(storage, tasks);
@@ -50,8 +91,19 @@ export function initApp() {
         }),
       ),
     );
+
+    renderEmptyState(visibleTasks);
   }
 
+  for (const button of filterButtons) {
+    button.addEventListener("click", () => {
+      activeFilter = button.dataset.filter;
+      updateFilterButtons();
+      render();
+    });
+  }
+
+  updateFilterButtons();
   render();
 }
 

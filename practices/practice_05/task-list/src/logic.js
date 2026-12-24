@@ -1,7 +1,31 @@
 import { DEFAULT_TASKS, STORAGE_KEY } from "./tasks.js";
 
+export const TASK_FILTERS = Object.freeze({
+  ALL: "all",
+  COMPLETED: "completed",
+  INCOMPLETE: "incomplete",
+});
+
 function isPlainObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isKnownFilter(filter) {
+  return Object.values(TASK_FILTERS).includes(filter);
+}
+
+export function filterTasks(tasks, filter) {
+  const normalized = isKnownFilter(filter) ? filter : TASK_FILTERS.ALL;
+
+  if (normalized === TASK_FILTERS.COMPLETED) {
+    return tasks.filter((task) => task.completed === true);
+  }
+
+  if (normalized === TASK_FILTERS.INCOMPLETE) {
+    return tasks.filter((task) => task.completed !== true);
+  }
+
+  return tasks.slice();
 }
 
 export function readStatuses(storage) {
