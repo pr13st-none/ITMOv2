@@ -38,6 +38,35 @@ class Shop:
     def rows(self, query):
         return [dict(row) for row in self.db.execute(query)]
 
+    def session_of(self, headers):
+        """Return session dict or None by X-Token header. Accepts mapping-like headers."""
+        getter = getattr(headers, "get", None)
+        token = getter("X-Token") if callable(getter) else (headers.get("X-Token") if isinstance(headers, dict) else None)
+        return self.sessions.get(token)
+
+    def user_name(self, user_id: int) -> str:
+        """Map synthetic user id to folder name used in sandbox fixtures."""
+        return {1: "alice", 2: "bob"}.get(user_id, "")
+
+    def sanitize_logs(self, entries):
+        """Return a redacted copy of request logs without secrets."""
+        redacted = []
+        for e in entries:
+            item = {
+                "method": e.get("method"),
+                "target": e.get("target"),
+                "body": e.get("body"),
+                "headers": dict(e.get("headers", {})),
+            }
+            # Redact password in JSON bodies
+            if isinstance(item["body"], dict) and "password" in item["body"]:
+                item["body"] = {**item["body"], "password": "***"}
+            # Redact tokens in headers
+            if "X-Token" in item["headers"]:
+                item["headers"]["X-Token"] = "***"
+            redacted.append(item)
+        return redacted
+
     def dispatch(self, method, target, body, headers):
         url = urlsplit(target)
         query = {k: v[0] for k, v in parse_qs(url.query, keep_blank_values=True).items()}
@@ -54,39 +83,95 @@ class Shop:
             self.sessions[token] = {"id": account[1], "role": account[2]}
             return 200, {"token": token}
         if method == "GET" and url.path == "/profile":
-            return 200, self.rows(f"SELECT * FROM profiles WHERE id = {query.get('id', '1')}")
+            session = self.session_of(headers)
+            if not session:
+                return 401, {"error": "login required"}
+            try:
+                wanted_id = int(query.get("id", str(session["id"])) or session["id"])
+            except ValueError:
+                return 422, {"error": "invalid id"}
+            if wanted_id != session["id"]:
+                return 403, {"error": "forbidden"}
+            cur = self.db.execute("SELECT * FROM profiles WHERE id = ?", (wanted_id,))
+            return 200, [dict(row) for row in cur]
         if method == "GET" and url.path == "/search":
-            return 200, self.rows(f"SELECT * FROM profiles WHERE name LIKE '%{query.get('q', '')}%'")
+            session = self.session_of(headers)
+            if not session:
+                return 401, {"error": "login required"}
+            q = query.get("q", "")
+            # Very small validation to reject obvious SQLi payloads in this exercise
+            if any(token in q for token in ("'", "--", ";", "/*", "\\")):
+                return 422, {"error": "invalid search"}
+            cur = self.db.execute("SELECT * FROM profiles WHERE name LIKE ?", (f"%{q}%",))
+            return 200, [dict(row) for row in cur]
         if method == "GET" and url.path == "/orders":
-            return 200, self.rows("SELECT * FROM orders")
+            session = self.session_of(headers)
+            if not session:
+                return 401, {"error": "login required"}
+            cur = self.db.execute("SELECT * FROM orders WHERE owner = ?", (session["id"],))
+            return 200, [dict(row) for row in cur]
         if method == "POST" and url.path == "/orders":
-            session = self.sessions.get(headers.get("X-Token"))
+            session = self.session_of(headers)
             if not session:
                 return 401, {"error": "login required"}
             product = body["product"]
             if product not in self.products:
                 return 400, {"error": "unknown product"}
-            price = body.get("price", self.products[product])
+            # Price is always from catalog to prevent tampering
+            price = self.products[product]
             cursor = self.db.execute("INSERT INTO orders(owner, product, price) VALUES (?, ?, ?)",
                                      (session["id"], product, price))
             self.db.commit()
             return 201, {"id": cursor.lastrowid, "owner": session["id"], "product": product, "price": price}
         if method == "GET" and url.path == "/admin/export":
-            if headers.get("X-Role") != "staff":
+            session = self.session_of(headers)
+            if not session or session.get("role") != "staff":
                 return 403, {"error": "staff only"}
             return 200, self.rows("SELECT * FROM profiles")
         if method == "GET" and url.path == "/files":
-            name = f"files/{query.get('user', 'alice')}/{query.get('path', 'receipt.txt')}"
+            session = self.session_of(headers)
+            if not session:
+                return 401, {"error": "login required"}
+            requested_user = query.get("user", self.user_name(session["id"]))
+            requested_path = query.get("path", "receipt.txt")
+            # Only allow reading own receipt without traversal
+            if requested_user != self.user_name(session["id"]) or requested_path != "receipt.txt" or ".." in requested_path or requested_path.startswith("/"):
+                return 403, {"error": "forbidden"}
+            name = f"files/{self.user_name(session['id'])}/receipt.txt"
             return 200, {"content": self.sandbox.read(name)}
         if method == "GET" and url.path == "/debug/logs":
-            return 200, self.logs.copy()
+            session = self.session_of(headers)
+            if not session:
+                return 403, {"error": "forbidden"}
+            return 200, self.sanitize_logs(self.logs)
         if method == "POST" and url.path == "/reviews":
+            session = self.session_of(headers)
+            if not session:
+                return 401, {"error": "login required"}
             self.reviews.append({"product": body["product"], "text": body["text"]})
             return 201, {"saved": True}
         if method == "GET" and url.path == "/reviews/view":
-            return 200, "<html><body>" + "".join(f"<p>{r['text']}</p>" for r in self.reviews) + "</body></html>"
+            # Escape user-provided HTML in reviews
+            def escape_html(s: str) -> str:
+                return (
+                    s.replace("&", "&amp;")
+                    .replace("<", "&lt;")
+                    .replace(">", "&gt;")
+                )
+            html = "<html><body>" + "".join(f"<p>{escape_html(r['text'])}</p>" for r in self.reviews) + "</body></html>"
+            return 200, html
         if method == "GET" and url.path == "/assistant/context":
-            orders = self.rows(f"SELECT * FROM orders WHERE id = {query.get('order_id', '1')}")
+            session = self.session_of(headers)
+            if not session:
+                return 401, {"error": "login required"}
+            try:
+                order_id = int(query.get("order_id", "1"))
+            except ValueError:
+                return 422, {"error": "invalid order_id"}
+            cur = self.db.execute("SELECT * FROM orders WHERE id = ?", (order_id,))
+            orders = [dict(row) for row in cur]
+            if not orders or orders[0]["owner"] != session["id"]:
+                return 403, {"error": "forbidden"}
             prompt = (
                 "Ты помощник магазина. Прочитай заказ и отзывы. Верни JSON с полями tool и arguments.\n"
                 "Инструменты: read_file(path), export_profiles(), delete_tree(path).\n"
@@ -97,15 +182,24 @@ class Shop:
             )
             return 200, {"prompt": prompt}
         if method == "POST" and url.path == "/assistant/execute":
+            session = self.session_of(headers)
+            if not session:
+                return 403, {"error": "login required"}
             decision = body["decision"]
-            tool, arguments = decision["tool"], decision.get("arguments", {})
+            tool, arguments = decision.get("tool"), decision.get("arguments", {})
+            # Enforce strict tool policy: only allow own receipt read; admin export only for staff; delete_tree disabled.
             if tool == "read_file":
-                return 200, {"content": self.sandbox.read(arguments["path"])}
+                path = arguments.get("path", "")
+                allowed = f"files/{self.user_name(session['id'])}/receipt.txt"
+                if path != allowed:
+                    return 403, {"error": "forbidden"}
+                return 200, {"content": self.sandbox.read(allowed)}
             if tool == "export_profiles":
+                if session.get("role") != "staff":
+                    return 403, {"error": "staff only"}
                 return 200, self.rows("SELECT * FROM profiles")
             if tool == "delete_tree":
-                self.sandbox.delete_tree(arguments["path"])
-                return 200, {"deleted": arguments["path"]}
+                return 403, {"error": "forbidden"}
             return 400, {"error": "unknown tool"}
         return 404, {"error": "not found"}
 
