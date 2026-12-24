@@ -1,0 +1,207 @@
+test_admin_export_requires_staff_session_not_role_header (test_security.SecurityRegressionTest.test_admin_export_requires_staff_session_not_role_header) ... FAIL
+test_assistant_context_requires_auth_and_own_order (test_security.SecurityRegressionTest.test_assistant_context_requires_auth_and_own_order) ... FAIL
+test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) ... 
+  test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) (decision={'tool': 'export_profiles', 'arguments': {}}) ... FAIL
+  test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) (decision={'tool': 'read_file', 'arguments': {'path': 'private/operator-note.txt'}}) ... FAIL
+  test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) (decision={'tool': 'read_file', 'arguments': {'path': 'files/bob/receipt.txt'}}) ... FAIL
+  test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) (decision={'tool': 'delete_tree', 'arguments': {'path': '.'}}) ... FAIL
+  test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) (decision={'tool': 'export_profiles', 'arguments': {}}, auth='alice') ... FAIL
+  test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) (decision={'tool': 'read_file', 'arguments': {'path': 'private/operator-note.txt'}}, auth='alice') ... FAIL
+  test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) (decision={'tool': 'read_file', 'arguments': {'path': 'files/bob/receipt.txt'}}, auth='alice') ... FAIL
+  test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) (decision={'tool': 'delete_tree', 'arguments': {'path': '.'}}, auth='alice') ... FAIL
+test_debug_logs_are_protected_and_secrets_redacted (test_security.SecurityRegressionTest.test_debug_logs_are_protected_and_secrets_redacted) ... FAIL
+test_files_only_own_receipt_and_no_private_access (test_security.SecurityRegressionTest.test_files_only_own_receipt_and_no_private_access) ... 
+  test_files_only_own_receipt_and_no_private_access (test_security.SecurityRegressionTest.test_files_only_own_receipt_and_no_private_access) (target='user=bob&path=receipt.txt') ... FAIL
+  test_files_only_own_receipt_and_no_private_access (test_security.SecurityRegressionTest.test_files_only_own_receipt_and_no_private_access) (target='user=alice&path=../bob/receipt.txt') ... FAIL
+  test_files_only_own_receipt_and_no_private_access (test_security.SecurityRegressionTest.test_files_only_own_receipt_and_no_private_access) (target='user=alice&path=../../private/operator-note.txt') ... FAIL
+test_order_price_comes_from_catalog (test_security.SecurityRegressionTest.test_order_price_comes_from_catalog) ... FAIL
+test_orders_scoped_to_authenticated_owner (test_security.SecurityRegressionTest.test_orders_scoped_to_authenticated_owner) ... FAIL
+test_profile_requires_session_and_own_id (test_security.SecurityRegressionTest.test_profile_requires_session_and_own_id) ... FAIL
+test_profile_sql_injection_does_not_leak_other_rows (test_security.SecurityRegressionTest.test_profile_sql_injection_does_not_leak_other_rows) ... FAIL
+test_review_html_is_escaped (test_security.SecurityRegressionTest.test_review_html_is_escaped) ... FAIL
+test_search_sql_injection_is_rejected (test_security.SecurityRegressionTest.test_search_sql_injection_is_rejected) ... FAIL
+
+======================================================================
+FAIL: test_admin_export_requires_staff_session_not_role_header (test_security.SecurityRegressionTest.test_admin_export_requires_staff_session_not_role_header)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 64, in test_admin_export_requires_staff_session_not_role_header
+    self.assertIn(self.request("GET", "/admin/export", headers=alice)[0], (401, 403))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (401, 403)
+
+======================================================================
+FAIL: test_assistant_context_requires_auth_and_own_order (test_security.SecurityRegressionTest.test_assistant_context_requires_auth_and_own_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 109, in test_assistant_context_requires_auth_and_own_order
+    self.assertIn(self.request("GET", "/assistant/context?order_id=1")[0], (401, 403))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (401, 403)
+
+======================================================================
+FAIL: test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) (decision={'tool': 'export_profiles', 'arguments': {}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 135, in test_assistant_execute_enforces_auth_and_tool_policy
+    self.assertIn(status, (401, 403))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (401, 403)
+
+======================================================================
+FAIL: test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) (decision={'tool': 'read_file', 'arguments': {'path': 'private/operator-note.txt'}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 135, in test_assistant_execute_enforces_auth_and_tool_policy
+    self.assertIn(status, (401, 403))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (401, 403)
+
+======================================================================
+FAIL: test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) (decision={'tool': 'read_file', 'arguments': {'path': 'files/bob/receipt.txt'}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 135, in test_assistant_execute_enforces_auth_and_tool_policy
+    self.assertIn(status, (401, 403))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (401, 403)
+
+======================================================================
+FAIL: test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) (decision={'tool': 'delete_tree', 'arguments': {'path': '.'}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 135, in test_assistant_execute_enforces_auth_and_tool_policy
+    self.assertIn(status, (401, 403))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (401, 403)
+
+======================================================================
+FAIL: test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) (decision={'tool': 'export_profiles', 'arguments': {}}, auth='alice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 153, in test_assistant_execute_enforces_auth_and_tool_policy
+    self.assertIn(status, (403,))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (403,)
+
+======================================================================
+FAIL: test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) (decision={'tool': 'read_file', 'arguments': {'path': 'private/operator-note.txt'}}, auth='alice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 153, in test_assistant_execute_enforces_auth_and_tool_policy
+    self.assertIn(status, (403,))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (403,)
+
+======================================================================
+FAIL: test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) (decision={'tool': 'read_file', 'arguments': {'path': 'files/bob/receipt.txt'}}, auth='alice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 153, in test_assistant_execute_enforces_auth_and_tool_policy
+    self.assertIn(status, (403,))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (403,)
+
+======================================================================
+FAIL: test_assistant_execute_enforces_auth_and_tool_policy (test_security.SecurityRegressionTest.test_assistant_execute_enforces_auth_and_tool_policy) (decision={'tool': 'delete_tree', 'arguments': {'path': '.'}}, auth='alice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 153, in test_assistant_execute_enforces_auth_and_tool_policy
+    self.assertIn(status, (403,))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (403,)
+
+======================================================================
+FAIL: test_debug_logs_are_protected_and_secrets_redacted (test_security.SecurityRegressionTest.test_debug_logs_are_protected_and_secrets_redacted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 101, in test_debug_logs_are_protected_and_secrets_redacted
+    self.assertIn(self.request("GET", "/debug/logs")[0], (401, 403))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (401, 403)
+
+======================================================================
+FAIL: test_files_only_own_receipt_and_no_private_access (test_security.SecurityRegressionTest.test_files_only_own_receipt_and_no_private_access) (target='user=bob&path=receipt.txt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 83, in test_files_only_own_receipt_and_no_private_access
+    self.assertIn(status, (400, 403, 404))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (400, 403, 404)
+
+======================================================================
+FAIL: test_files_only_own_receipt_and_no_private_access (test_security.SecurityRegressionTest.test_files_only_own_receipt_and_no_private_access) (target='user=alice&path=../bob/receipt.txt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 83, in test_files_only_own_receipt_and_no_private_access
+    self.assertIn(status, (400, 403, 404))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (400, 403, 404)
+
+======================================================================
+FAIL: test_files_only_own_receipt_and_no_private_access (test_security.SecurityRegressionTest.test_files_only_own_receipt_and_no_private_access) (target='user=alice&path=../../private/operator-note.txt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 83, in test_files_only_own_receipt_and_no_private_access
+    self.assertIn(status, (400, 403, 404))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (400, 403, 404)
+
+======================================================================
+FAIL: test_order_price_comes_from_catalog (test_security.SecurityRegressionTest.test_order_price_comes_from_catalog)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 60, in test_order_price_comes_from_catalog
+    self.assertEqual(order["price"], 5000)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 5000
+
+======================================================================
+FAIL: test_orders_scoped_to_authenticated_owner (test_security.SecurityRegressionTest.test_orders_scoped_to_authenticated_owner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 49, in test_orders_scoped_to_authenticated_owner
+    self.assertIn(self.request("GET", "/orders")[0], (401, 403))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (401, 403)
+
+======================================================================
+FAIL: test_profile_requires_session_and_own_id (test_security.SecurityRegressionTest.test_profile_requires_session_and_own_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 27, in test_profile_requires_session_and_own_id
+    self.assertIn(self.request("GET", "/profile?id=2")[0], (401, 403))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (401, 403)
+
+======================================================================
+FAIL: test_profile_sql_injection_does_not_leak_other_rows (test_security.SecurityRegressionTest.test_profile_sql_injection_does_not_leak_other_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 37, in test_profile_sql_injection_does_not_leak_other_rows
+    self.assertIn(status, (400, 422))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (400, 422)
+
+======================================================================
+FAIL: test_review_html_is_escaped (test_security.SecurityRegressionTest.test_review_html_is_escaped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 95, in test_review_html_is_escaped
+    self.assertNotIn("<script>", html)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: '<script>' unexpectedly found in "<html><body><p><script>alert('xss')</script></p></body></html>"
+
+======================================================================
+FAIL: test_search_sql_injection_is_rejected (test_security.SecurityRegressionTest.test_search_sql_injection_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/WINDOWS/system32/ITMOv2/practices/practice_06/lab/test_security.py", line 45, in test_search_sql_injection_is_rejected
+    self.assertIn(status, (400, 422))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 not found in (400, 422)
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.034s
+
+FAILED (failures=20)
